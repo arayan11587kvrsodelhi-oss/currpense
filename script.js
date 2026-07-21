@@ -34,7 +34,7 @@ function populateCurrencyOptions() {
   toCurrencySelect.value = 'INR';
 }
 
-function updateResult() {
+function convert() {
   const amount = parseFloat(amountInput.value) || 0;
   const from = fromCurrencySelect.value;
   const to = toCurrencySelect.value;
@@ -62,7 +62,7 @@ async function fetchRates() {
     if (data && data.rates) {
       rates = { USD: 1, ...data.rates };
       rateInfo.textContent = `Live rates loaded • Base: ${data.base}`;
-      updateResult();
+      convert();
       return;
     }
 
@@ -70,21 +70,21 @@ async function fetchRates() {
   } catch (error) {
     rates = { ...fallbackRates };
     rateInfo.textContent = 'Using fallback rates • live feed unavailable';
-    updateResult();
+    convert();
     console.error(error);
   }
 }
 
 function init() {
   populateCurrencyOptions();
-  updateResult();
+  convert();
   fetchRates();
   setInterval(fetchRates, 30000);
 }
 
-convertButton.addEventListener('click', updateResult);
-amountInput.addEventListener('input', updateResult);
-fromCurrencySelect.addEventListener('change', updateResult);
-toCurrencySelect.addEventListener('change', updateResult);
+convertButton.addEventListener('click', convert);
+amountInput.addEventListener('input', convert);
+fromCurrencySelect.addEventListener('change', convert);
+toCurrencySelect.addEventListener('change', convert);
 
 document.addEventListener('DOMContentLoaded', init);
