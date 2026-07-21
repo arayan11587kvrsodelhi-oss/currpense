@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Currency Converter</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-card">
+      <h1>Live Currency Converter</h1>
+      <p class="subtitle">Real-time exchange rates updated automatically.</p>
+
+      <div class="converter">
+        <label for="amount">Amount</label>
+        <input id="amount" type="number" min="0" step="0.01" value="1" />
+
+        <label for="fromCurrency">From</label>
+        <select id="fromCurrency"></select>
+
+        <label for="toCurrency">To</label>
+        <select id="toCurrency"></select>
+
+        <button id="convertButton">Convert</button>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <p id="rateInfo">Loading rates...</p>
+        <h2 id="convertedAmount">0.00</h2>
+      </div>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
