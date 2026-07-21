@@ -2,12 +2,20 @@ const amountInput = document.getElementById('amount');
 const fromCurrencySelect = document.getElementById('fromCurrency');
 const toCurrencySelect = document.getElementById('toCurrency');
 const convertButton = document.getElementById('convertButton');
-const resultBox = document.getElementById('resultBox');
 const rateInfo = document.getElementById('rateInfo');
 const convertedAmount = document.getElementById('convertedAmount');
 
 const currencies = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD'];
-let rates = {};
+const fallbackRates = {
+  USD: 1,
+  EUR: 0.92,
+  GBP: 0.79,
+  INR: 84.5,
+  JPY: 155.8,
+  AUD: 1.54,
+  CAD: 1.36
+};
+let rates = { ...fallbackRates };
 
 function populateCurrencyOptions() {
   currencies.forEach((code) => {
@@ -26,23 +34,7 @@ function populateCurrencyOptions() {
   toCurrencySelect.value = 'INR';
 }
 
-async function fetchRates() {
-  try {
-    const response = await fetch('https://api.frankfurter.app/latest?from=USD');
-    const data = await response.json();
-
-    if (data && data.rates) {
-      rates = { USD: 1, ...data.rates };
-      rateInfo.textContent = `Live rates loaded • Base: ${data.base}`;
-      convert();
-    }
-  } catch (error) {
-    rateInfo.textContent = 'Unable to load live rates. Please try again.';
-    console.error(error);
-  }
-}
-
-function convert() {
+function updateResult() {
   const amount = parseFloat(amountInput.value) || 0;
   const from = fromCurrencySelect.value;
   const to = toCurrencySelect.value;
@@ -57,11 +49,42 @@ function convert() {
   rateInfo.textContent = `1 ${from} = ${(rates[to] / rates[from]).toFixed(4)} ${to}`;
 }
 
-convertButton.addEventListener('click', convert);
-amountInput.addEventListener('input', convert);
-fromCurrencySelect.addEventListener('change', convert);
-toCurrencySelect.addEventListener('change', convert);
+async function fetchRates() {
+  try {
+    const response = await fetch('https://api.frankfurter.app/latest?from=USD');
 
-populateCurrencyOptions();
-fetchRates();
-setInterval(fetchRates, 30000);
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+
+    const data = await response.json();
+
+    if (data && data.rates) {
+      rates = { USD: 1, ...data.rates };
+      rateInfo.textContent = `Live rates loaded • Base: ${data.base}`;
+      updateResult();
+      return;
+    }
+
+    throw new Error('Invalid exchange-rate payload');
+  } catch (error) {
+    rates = { ...fallbackRates };
+    rateInfo.textContent = 'Using fallback rates • live feed unavailable';
+    updateResult();
+    console.error(error);
+  }
+}
+
+function init() {
+  populateCurrencyOptions();
+  updateResult();
+  fetchRates();
+  setInterval(fetchRates, 30000);
+}
+
+convertButton.addEventListener('click', updateResult);
+amountInput.addEventListener('input', updateResult);
+fromCurrencySelect.addEventListener('change', updateResult);
+toCurrencySelect.addEventListener('change', updateResult);
+
+document.addEventListener('DOMContentLoaded', init);

@@ -62,3 +62,8 @@ button {
   margin: 6px 0 0;
   font-size: 1.8rem;
 }
+@media screen and (max-width: 480px) {
+  .app-card {
+    padding: 16px;
+  }
+}
